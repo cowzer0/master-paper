@@ -1,0 +1,252 @@
+original_category,mapped_id
+Seafood Restaurant,1
+American Restaurant,2
+General Entertainment,3
+Breakfast Spot,4
+Steakhouse,5
+Bar,6
+Mexican Restaurant,7
+Coffee Shop,8
+Korean Restaurant,9
+French Restaurant,10
+Hotel,11
+Ramen /  Noodle House,12
+Burger Joint,13
+Sandwich Place,14
+Park,15
+Diner,16
+Record Shop,17
+Electronics Store,18
+Music Store,19
+Wings Joint,20
+Gift Shop,21
+Food Truck,22
+Gastropub,23
+Sushi Restaurant,24
+Italian Restaurant,25
+Salon / Barbershop,26
+Building,27
+Concert Hall,28
+Flea Market,29
+Beer Garden,30
+Clothing Store,31
+Hot Dog Joint,32
+Movie Theater,33
+Pizza Place,34
+History Museum,35
+Airport,36
+Bakery,37
+Department Store,38
+Furniture / Home Store,39
+Gym / Fitness Center,40
+Plaza,41
+Subway,42
+Bridal Shop,43
+Housing Development,44
+Residential Building (Apartment / Condo),45
+Ferry,46
+Thai Restaurant,47
+Home (private),48
+Deli / Bodega,49
+Bridge,50
+Food & Drink Shop,51
+Cosmetics Shop,52
+Other Great Outdoors,53
+Arts & Crafts Store,54
+Train Station,55
+Design Studio,56
+Soup Place,57
+Office,58
+Bus Station,59
+Neighborhood,60
+Beach,61
+Ice Cream Shop,62
+Road,63
+Bagel Shop,64
+Scenic Lookout,65
+Dessert Shop,66
+Medical Center,67
+Theater,68
+Post Office,69
+Art Museum,70
+Asian Restaurant,71
+Tapas Restaurant,72
+Spanish Restaurant,73
+Athletic & Sport,74
+Sporting Goods Shop,75
+Spa / Massage,76
+Outdoors & Recreation,77
+Pet Store,78
+Restaurant,79
+Southern / Soul Food Restaurant,80
+Church,81
+BBQ Joint,82
+Café,83
+Bank,84
+College Academic Building,85
+Mediterranean Restaurant,86
+Music Venue,87
+Laundry Service,88
+General College & University,89
+Miscellaneous Shop,90
+Performing Arts Venue,91
+Drugstore / Pharmacy,92
+Hardware Store,93
+Harbor / Marina,94
+Burrito Place,95
+Mall,96
+Indian Restaurant,97
+Chinese Restaurant,98
+Fried Chicken Joint,99
+General Travel,100
+Japanese Restaurant,101
+Donut Shop,102
+Law School,103
+Fast Food Restaurant,104
+Moving Target,105
+Bookstore,106
+School,107
+Vegetarian / Vegan Restaurant,108
+Financial or Legal Service,109
+Art Gallery,110
+Cuban Restaurant,111
+Museum,112
+Tattoo Parlor,113
+Garden,114
+African Restaurant,115
+Smoke Shop,116
+Cupcake Shop,117
+Caribbean Restaurant,118
+Paper / Office Supplies Store,119
+Library,120
+Arepa Restaurant,121
+Taco Place,122
+Falafel Restaurant,123
+Greek Restaurant,124
+Tea Room,125
+Jewelry Store,126
+Stadium,127
+Eastern European Restaurant,128
+Market,129
+Sculpture Garden,130
+Event Space,131
+Bike Shop,132
+Middle Eastern Restaurant,133
+Malaysian Restaurant,134
+Government Building,135
+South American Restaurant,136
+Candy Store,137
+Latin American Restaurant,138
+German Restaurant,139
+University,140
+Zoo,141
+Mosque,142
+Dumpling Restaurant,143
+Toy / Game Store,144
+Thrift / Vintage Store,145
+Vietnamese Restaurant,146
+Gas Station / Garage,147
+Historic Site,148
+Student Center,149
+Other Nightlife,150
+Parking,151
+Salad Place,152
+Convention Center,153
+Automotive Shop,154
+Board Shop,155
+Medical School,156
+Community College,157
+Car Dealership,158
+Comedy Club,159
+High School,160
+Hobby Shop,161
+Playground,162
+Food,163
+Bowling Alley,164
+Synagogue,165
+Cemetery,166
+Light Rail,167
+City,168
+Winery,169
+Pool Hall,170
+Molecular Gastronomy Restaurant,171
+Public Art,172
+Taxi,173
+Shop & Service,174
+Convenience Store,175
+Professional & Other Places,176
+Ethiopian Restaurant,177
+Racetrack,178
+Arcade,179
+Video Game Store,180
+Flower Shop,181
+College Theater,182
+Rest Area,183
+Australian Restaurant,184
+Antique Shop,185
+Mac & Cheese Joint,186
+Nail Salon,187
+Mobile Phone Shop,188
+Funeral Home,189
+Snack Place,190
+Embassy / Consulate,191
+Brazilian Restaurant,192
+Filipino Restaurant,193
+Elementary School,194
+Trade School,195
+Rental Car Location,196
+Recycling Facility,197
+Pool,198
+Brewery,199
+Campground,200
+Dim Sum Restaurant,201
+Arts & Entertainment,202
+Planetarium,203
+Gluten-free Restaurant,204
+Castle,205
+Moroccan Restaurant,206
+Fraternity House,207
+Turkish Restaurant,208
+Military Base,209
+Casino,210
+Travel & Transport,211
+Gaming Cafe,212
+Storage Facility,213
+Travel Lounge,214
+Camera Store,215
+Nursery School,216
+River,217
+Nightlife Spot,218
+College Stadium,219
+Garden Center,220
+Peruvian Restaurant,221
+Middle School,222
+Scandinavian Restaurant,223
+Science Museum,224
+Tanning Salon,225
+Factory,226
+College & University,227
+Spiritual Center,228
+Argentinian Restaurant,229
+Bike Rental / Bike Share,230
+Portuguese Restaurant,231
+Aquarium,232
+Cajun / Creole Restaurant,233
+Distillery,234
+Newsstand,235
+Animal Shelter,236
+Afghan Restaurant,237
+Fair,238
+Fish & Chips Shop,239
+Video Store,240
+Swiss Restaurant,241
+Temple,242
+Car Wash,243
+Pet Service,244
+Sorority House,245
+Shrine,246
+Ski Area,247
+Internet Cafe,248
+Motorcycle Shop,249
+Music School,250
+Photography Lab,251
