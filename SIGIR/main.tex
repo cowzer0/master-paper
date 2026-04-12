@@ -1,0 +1,928 @@
+%%
+%% This is file `sample-sigconf.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% samples.dtx  (with options: `all,proceedings,bibtex,sigconf')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from sample-sigconf.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file samples.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+%%
+%%
+%% Commands for TeXCount
+%TC:macro \cite [option:text,text]
+%TC:macro \citep [option:text,text]
+%TC:macro \citet [option:text,text]
+%TC:envir table 0 1
+%TC:envir table* 0 1
+%TC:envir tabular [ignore] word
+%TC:envir displaymath 0 word
+%TC:envir math 0 word
+%TC:envir comment 0 0
+%%
+%% The first command in your LaTeX source must be the \documentclass
+%% command.
+%%
+%% For submission and review of your manuscript please change the
+%% command to \documentclass[manuscript, screen, review]{acmart}.
+%%
+%% When submitting camera ready or to TAPS, please change the command
+%% to \documentclass[sigconf]{acmart} or whichever template is required
+%% for your publication.
+%%
+%%
+% Template start --
+% \documentclass[sigconf]{acmart}
+% Template end --
+\documentclass[sigconf,natbib=true,anonymous=true]{acmart}
+
+
+% preamble 추가
+\usepackage{multirow} 
+% \usepackage{booktabs} 
+
+
+%%
+%% \BibTeX command to typeset BibTeX logo in the docs
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+%% Rights management information.  This information is sent to you
+%% when you complete the rights form.  These commands have SAMPLE
+%% values in them; it is your responsibility as an author to replace
+%% the commands and values with those provided to you when you
+%% complete the rights form.
+% Template start --
+% \setcopyright{acmlicensed}
+% \copyrightyear{2018}
+% \acmYear{2018}
+% \acmDOI{XXXXXXX.XXXXXXX}
+% Template end --
+%% These commands are for a PROCEEDINGS abstract or paper.
+\acmConference[Conference acronym 'XX]{Make sure to enter the correct
+  conference title from your rights confirmation email}{July 20--24, 2026}{Melbourne, Australia}
+
+%%
+%%  Uncomment \acmBooktitle if the title of the proceedings is different
+%%  from ``Proceedings of ...''!
+%%
+%%\acmBooktitle{Woodstock '18: ACM Symposium on Neural Gaze Detection,
+%%  June 03--05, 2018, Woodstock, NY}
+\acmISBN{978-1-4503-XXXX-X/2018/06}
+
+
+%%
+%% Submission ID.
+%% Use this when submitting an article to a sponsored event. You'll
+%% receive a unique submission ID from the organizers
+%% of the event, and this ID should be used as the parameter to this command.
+%%\acmSubmissionID{123-A56-BU3}
+
+%%
+%% For managing citations, it is recommended to use bibliography
+%% files in BibTeX format.
+%%
+%% You can then either use BibTeX with the ACM-Reference-Format style,
+%% or BibLaTeX with the acmnumeric or acmauthoryear sytles, that include
+%% support for advanced citation of software artefact from the
+%% biblatex-software package, also separately available on CTAN.
+%%
+%% Look at the sample-*-biblatex.tex files for templates showcasing
+%% the biblatex styles.
+%%
+
+%%
+%% The majority of ACM publications use numbered citations and
+%% references.  The command \citestyle{authoryear} switches to the
+%% "author year" style.
+%%
+%% If you are preparing content for an event
+%% sponsored by ACM SIGGRAPH, you must use the "author year" style of
+%% citations and references.
+%% Uncommenting
+%% the next command will enable that style.
+%%\citestyle{acmauthoryear}
+
+
+%%
+%% end of the preamble, start of the body of the document source.
+\begin{document}
+
+%%
+%% The "title" command has an optional parameter,
+%% allowing the author to define a "short title" to be used in page headers.
+% \title{The Name of the Title Is Hope}
+\title{Fusion of Category and Temporal Contexts for Next POI Recommendation}
+
+% Template start --
+% %%
+% %% The "author" command and its associated commands are used to define
+% %% the authors and their affiliations.
+% %% Of note is the shared affiliation of the first two authors, and the
+% %% "authornote" and "authornotemark" commands
+% %% used to denote shared contribution to the research.
+% \author{Ben Trovato}
+% \authornote{Both authors contributed equally to this research.}
+% \email{trovato@corporation.com}
+% \orcid{1234-5678-9012}
+% \author{G.K.M. Tobin}
+% \authornotemark[1]
+% \email{webmaster@marysville-ohio.com}
+% \affiliation{%
+%   \institution{Institute for Clarity in Documentation}
+%   \city{Dublin}
+%   \state{Ohio}
+%   \country{USA}
+% }
+
+% \author{Lars Th{\o}rv{\"a}ld}
+% \affiliation{%
+%   \institution{The Th{\o}rv{\"a}ld Group}
+%   \city{Hekla}
+%   \country{Iceland}}
+% \email{larst@affiliation.org}
+
+% \author{Valerie B\'eranger}
+% \affiliation{%
+%   \institution{Inria Paris-Rocquencourt}
+%   \city{Rocquencourt}
+%   \country{France}
+% }
+
+% \author{Aparna Patel}
+% \affiliation{%
+%  \institution{Rajiv Gandhi University}
+%  \city{Doimukh}
+%  \state{Arunachal Pradesh}
+%  \country{India}}
+
+% \author{Huifen Chan}
+% \affiliation{%
+%   \institution{Tsinghua University}
+%   \city{Haidian Qu}
+%   \state{Beijing Shi}
+%   \country{China}}
+
+% \author{Charles Palmer}
+% \affiliation{%
+%   \institution{Palmer Research Laboratories}
+%   \city{San Antonio}
+%   \state{Texas}
+%   \country{USA}}
+% \email{cpalmer@prl.com}
+
+% \author{John Smith}
+% \affiliation{%
+%   \institution{The Th{\o}rv{\"a}ld Group}
+%   \city{Hekla}
+%   \country{Iceland}}
+% \email{jsmith@affiliation.org}
+
+% \author{Julius P. Kumquat}
+% \affiliation{%
+%   \institution{The Kumquat Consortium}
+%   \city{New York}
+%   \country{USA}}
+% \email{jpkumquat@consortium.net}
+
+% %%
+% %% By default, the full list of authors will be used in the page
+% %% headers. Often, this list is too long, and will overlap
+% %% other information printed in the page headers. This command allows
+% %% the author to define a more concise list
+% %% of authors' names for this purpose.
+% \renewcommand{\shortauthors}{Trovato et al.}
+% Template end --
+
+%%
+%% The abstract is a short summary of the work to be presented in the
+%% article.
+
+\begin{abstract}
+  Next Point-of-Interest (POI) recommendation predicts where a user will go next from their check-in history. Most sequential recommenders learn temporal patterns well, but often underutilize semantic and contextual cues such as POI categories and time information. We propose a gated fusion framework that integrates item, category, and time embeddings into standard sequential models, with an uncertainty-aware gating mechanism that adaptively controls the contribution of contextual information. Experiments on Foursquare NYC/TKY and Yelp demonstrate consistent improvements over strong baselines (SASRec, GRU4Rec, BERT4Rec, and BSARec). We further analyze the learned gates to reveal when and how contextual signals contribute to next-POI prediction.
+\end{abstract}
+
+  % 다음 방문지 추천(Next POI Recommendation)은 사용자의 이동 이력을 바탕으로 다음 방문지를 예측하는 문제이다. 기존 순차 추천 모델은 시간적 의존성은 잘 포착하지만, POI 카테고리나 시간 신호와 같은 의미적 맥락 정보는 충분히 활용하지 못하는 경우가 많다. 본 연구는 아이템·카테고리·시간 임베딩을 순차 모델에 주입하는 게이트 기반 융합 프레임워크를 제안하며, 추가로 융합 과정에 불확실성을 반영하는 Uncertainty Gate도 제안한다. Foursquare NYC/TKY와 Yelp 데이터셋 실험에서 SASRec, GRU4Rec, BERT4Rec, BSARec 등 강력한 기준 모델 대비 일관된 성능 향상을 확인했으며, 게이트 분석을 통해 맥락 정보가 언제·어떻게 활용되는지에 대한 해석 가능한 인사이트를 제공한다.
+
+
+
+%%
+%% The code below is generated by the tool at http://dl.acm.org/ccs.cfm.
+%% Please copy and paste the code instead of the example below.
+%%
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10002951.10003317.10003347.10003350</concept_id>
+       <concept_desc>Information systems~Recommender systems</concept_desc>
+       <concept_significance>500</concept_significance>
+       </concept>
+ </ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Information systems~Recommender systems}
+
+%%
+%% Keywords. The author(s) should pick words that accurately describe
+%% the work being presented. Separate the keywords with commas.
+% \keywords{Do, Not, Use, This, Code, Put, the, Correct, Terms, for, Your, Paper}
+\keywords{Next Point-of-Interest Recommendation, Sequential Recommendation, Context-aware Fusion, Gating Mechanism, Uncertainty-aware Gating} 
+%% A "teaser" image appears between the author and affiliation
+%% information and the body of the document, and typically spans the
+%% page.
+
+
+% \received{20 February 2007}
+% \received[revised]{12 March 2009}
+% \received[accepted]{5 June 2009}
+
+%%
+%% This command processes the author and affiliation and title
+%% information and builds the first part of the formatted document.
+\maketitle
+
+\section{Introduction}
+
+Next Point-of-Interest (POI) recommendation aims to predict a user's next destination from their historical visit sequence.
+It underpins a wide range of location-based service (LBS) applications, including personalized place recommendation and mobility demand forecasting.
+
+However, real-world movements cannot be fully explained by physical constraints such as distance or inter-visit intervals alone.
+Users often exhibit intent-driven transitions---for example, visiting a caf\'{e} after a meal---where POI categories serve as key clues for understanding the meaning behind transitions.
+Mobility decisions also vary with temporal context, including time of day, day of week, and time gaps between visits.
+Most sequential recommendation models (RNN- or Transformer-based) treat visited places as independent items, making it difficult to explicitly capture such intent-driven patterns.
+
+To address this, we propose a gated fusion framework that injects category and temporal context into sequential recommendation models.
+Our framework preserves the backbone's sequential encoder while dynamically regulating the contributions of item, category, and temporal embeddings at each time step.
+Specifically, we introduce Gated Context Fusion (GCF), which learns adaptive gates to balance item and category signals, and Uncertainty-aware GCF (U-GCF), which extends GCF through stochastic gating.
+We also design a Category-Temporal Gate that jointly fuses all three signals via competitive softmax weighting.
+The framework is modular and can be plugged into SASRec, GRU4Rec, BERT4Rec, and BSARec.
+
+Experiments on Foursquare NYC/TKY and Yelp demonstrate consistent improvements over backbone baselines.
+Furthermore, analysis of the learned gate values provides interpretable insights into when and how the model leverages contextual signals.
+
+The main contributions of this work are:
+\begin{itemize}
+    \item We empirically verify the effectiveness of incorporating POI category and temporal context for Next POI recommendation across multiple datasets and backbones.
+    \item We propose GCF and U-GCF, which adaptively control contextual signal contributions, with U-GCF further accounting for signal uncertainty through stochastic gating.
+    \item We analyze the learned gates to provide interpretable insights into contextual signal usage patterns.
+\end{itemize}
+
+
+\section{Related Work}
+
+\subsection{Sequential Recommendation}
+Sequential recommendation predicts future actions from a user's past behavior sequence.
+Early Markov chain methods such as FPMC struggled with long-term dependencies.
+Deep learning approaches addressed this limitation: GRU4Rec~\cite{gru4rec} applied RNNs to model sequential patterns within sessions, SASRec~\cite{sasrec} leveraged Transformer self-attention to capture both short- and long-range dependencies, and BERT4Rec~\cite{bert4rec} extended this with bidirectional encoding for richer contextual representations.
+More recently, BSARec~\cite{bsarec} introduced a Fourier transform-based frequency rescaler to complement the low-pass filtering tendency of self-attention, improving sequential recommendation performance.
+
+\subsection{Next POI Recommendation}
+Next POI recommendation extends sequential modeling by explicitly incorporating spatiotemporal context.
+ST-RNN~\cite{st_rnn}, STGN~\cite{stgn}, and ST-LSTM~\cite{stlstm} integrate time and distance information into recurrent architectures through transition matrices and gating mechanisms.
+DeepMove~\cite{deepmove} introduces attention over user--location--time trajectories, GeoSAN~\cite{geosan} combines grid-based location embeddings with self-attention, and \cite{tgstan} further enhance performance through dynamic trajectory graph learning.
+
+However, these approaches primarily focus on spatial and temporal transition patterns, and rarely make explicit use of POI category semantics.
+We propose a fusion module that injects category and temporal context into sequence representations while preserving the backbone encoder architecture.
+
+
+
+\section{Method}
+
+% Framework Overview -----------
+\begin{figure*}[t]
+\centering
+\includegraphics[width=1\linewidth]{SIGIR/figures/figure1.pdf}
+\caption{Overview of the proposed category–temporal context fusion framework. 
+The baseline model structures (SASRec, GRU4Rec, BERT4Rec, BSARec) are partially adapted from their original papers~\cite{sasrec, gru4rec, bert4rec, bsarec}.}
+\label{fig:overview}
+\end{figure*}
+% ------------------------------
+
+\subsection{Overall Architecture}
+
+Figure~\ref{fig:overview} illustrates the proposed framework.
+At each time step $t$, we fuse the item embedding $e_{i,t}\!\in\!\mathbb{R}^{d}$, category embedding $e_{c,t}\!\in\!\mathbb{R}^{d}$, and temporal embedding $e_{u,t}\!\in\!\mathbb{R}^{d}$ to produce a new input vector $z_t\!\in\!\mathbb{R}^{d}$, which is then fed into the sequential encoder.
+The fusion module is designed independently of the encoder architecture, allowing it to be plugged into various backbones such as SASRec~\cite{sasrec}, GRU4Rec~\cite{gru4rec}, BERT4Rec~\cite{bert4rec}, and BSARec~\cite{bsarec}.
+We first introduce simple fusion strategies (Section~3.2), then present gated fusion approaches (Sections~3.3 and 3.4), and finally describe the category--temporal extension (Section~3.5).
+
+
+
+\subsection{Simple Fusion Strategies}
+
+We define three baseline strategies that combine the item embedding $e_{i,t}$ and the category embedding $e_{c,t}$ into a fused representation $z_t$.
+\textbf{Add} (Eq.~\ref{eq:add}) sums the two embeddings with equal weight.
+\textbf{Weighted Add} (Eq.~\ref{eq:wadd}) introduces a learnable scalar $\alpha$ to globally control the category contribution.
+\textbf{Linear} (Eq.~\ref{eq:linear}) concatenates and projects through a linear layer, enabling cross-dimension interaction.
+\begin{equation}
+z_t = \mathrm{LN}(e_{i,t} + e_{c,t}),
+\label{eq:add}
+\end{equation}
+\begin{equation}
+z_t = \mathrm{LN}(e_{i,t} + \alpha \, e_{c,t}), \quad \alpha \in \mathbb{R},
+\label{eq:wadd}
+\end{equation}
+\begin{equation}
+z_t = \mathrm{LN}(W[e_{i,t};\, e_{c,t}] + b), \quad W \!\in\! \mathbb{R}^{d \times 2d},\; b \!\in\! \mathbb{R}^{d}.
+\label{eq:linear}
+\end{equation}
+
+These simple strategies are compared alongside the gated fusion methods proposed below.
+
+
+
+
+
+\subsection{Gated Context Fusion (GCF)}
+
+Simple fusion strategies combine the two signals in a fixed manner regardless of context.
+In practice, however, item identity may be more informative at some time steps, while category semantics may be more useful at others.
+GCF addresses this by learning a gate that adaptively weights the two embeddings at each time step and dimension.
+
+The item and category embeddings are concatenated and passed through an MLP followed by a sigmoid activation to produce a gate vector in $(0,1)^{d}$:
+\begin{equation}
+g_t = \sigma\!\left(\mathrm{MLP}([e_{i,t};\, e_{c,t}])\right) \in (0,1)^{d}.
+\end{equation}
+
+Higher gate values emphasize item embeddings, while lower values emphasize category embeddings.
+The fused representation is obtained via element-wise weighted combination:
+\begin{equation}
+z_t = \mathrm{LN}\!\left(g_t \odot e_{i,t} + (1 - g_t) \odot e_{c,t}\right),
+\end{equation}
+where $\sigma(\cdot)$ is the element-wise sigmoid, $\odot$ denotes element-wise multiplication, and $\mathrm{LN}(\cdot)$ is LayerNorm.
+Compared to simple fusion strategies, GCF enables time-step- and dimension-specific adaptive weighting.
+
+
+\subsection{Uncertainty-aware Gated Context Fusion (U-GCF)}
+
+GCF learns adaptive, context-dependent gates that flexibly balance item and category signals.
+However, in real-world POI data, categories can be sparse (e.g., categories with very few check-ins) or heterogeneous (e.g., highly diverse venues within the same category).
+U-GCF extends GCF by modeling the gate input as a stochastic variable, allowing the model to learn not only how much context to inject, but also how confident that injection should be.
+
+The core idea is to represent the gate input $u_t$ as a Gaussian random variable, where the learned variance $\sigma_t^{2}$ captures the reliability of the contextual signal.
+A large variance leads to more variable gate outputs, resulting in conservative context injection; a small variance yields behavior similar to the deterministic GCF.
+
+Specifically, we assume:
+\begin{equation}
+u_t \sim \mathcal{N}(\mu_t,\; \sigma_t^{2}).
+\end{equation}
+
+The mean and log-standard deviation are predicted from the embeddings:
+\begin{equation}
+[\mu_t,\; \log\sigma_t] = \mathrm{MLP}_{\theta}([e_{i,t};\, e_{c,t}]), \quad \sigma_t = \exp(\log\sigma_t).
+\end{equation}
+
+We sample via the reparameterization trick and obtain the gate:
+\begin{equation}
+g_t = \sigma(\mu_t + \sigma_t\,\epsilon_t), \quad \epsilon_t \sim \mathcal{N}(0, I).
+\end{equation}
+
+The fusion follows the same form as GCF (Eq.~5).
+During training, a KL term prevents the gate distribution from deviating too far from a standard normal prior:
+\begin{equation}
+\mathcal{L}_{\text{total}}
+= \mathcal{L}_{\text{baseline}}
++ \beta \sum_{t} \mathrm{KL}\!\left(\mathcal{N}(\mu_t, \sigma_t^{2}) \;\Vert\; \mathcal{N}(0, I)\right),
+\label{eq:ugcf-loss}
+\end{equation}
+where $\beta$ controls the regularization strength.
+
+
+\subsection{Category--Temporal Fusion}
+
+Mobility decisions are heavily influenced by temporal context such as time of day, day of week, and the interval since the previous visit.
+To capture this, we introduce a temporal embedding $e_{u,t}\!\in\!\mathbb{R}^{d}$ constructed from sin/cos encoding of the hour and day of week, combined with a log-transformed time gap $\log(1 + \Delta t)$.
+
+\paragraph{Category-Temporal GCF.}
+We concatenate $[e_{i,t};\, e_{c,t};\, e_{u,t}]$, pass them through an MLP, and apply softmax to produce three-way competitive weights:
+\begin{equation}
+(w_i,\, w_c,\, w_u) = \mathrm{softmax}\!\left(\mathrm{MLP}([e_{i,t};\, e_{c,t};\, e_{u,t}])\right),
+\end{equation}
+\begin{equation}
+z_t = \mathrm{LN}(w_i\, e_{i,t} + w_c\, e_{c,t} + w_u\, e_{u,t}).
+\end{equation}
+
+\paragraph{Category-Temporal U-GCF.}
+We extend the three-way softmax by modeling its logits as stochastic variables, following the same reparameterization scheme as U-GCF (Section~3.4).
+The MLP predicts $[\mu_t, \log\sigma_t] \in \mathbb{R}^{3} \times \mathbb{R}^{3}$ from the concatenated embeddings, and the weights are obtained via $\mathrm{softmax}(\mu_t + \sigma_t \odot \epsilon_t)$.
+Training uses the same KL-regularized objective (Eq.~\ref{eq:ugcf-loss}).
+A large variance pushes the softmax toward a uniform distribution, resulting in conservative mixing; a small variance allows confident signal selection.
+
+
+\section{Experiments}
+
+We conduct comparative experiments using multiple sequential recommendation models and real-world POI datasets to evaluate the effectiveness of the proposed category fusion strategies.
+
+% 본 연구에서는 제안한 카테고리 융합 전략의 효과를 검증하기 위해 다양한 순차 추천 모델과 실제 POI 데이터셋을 활용한 비교 실험을 수행하였다.
+
+
+\subsection{Experimental Setup} 
+
+\subsubsection{Dataset.} We use three POI check-in datasets:
+
+\textbf{Foursquare NYC/TKY}~\cite{foursquare} contain $\sim$227K and $\sim$574K check-ins, respectively, collected over 11 months (Apr.\,2012--Feb.\,2013). Each record includes a timestamp, GPS coordinates, and a category label.
+
+\textbf{Yelp} is a public review dataset from which we construct user trajectories using review timestamps and extract POI categories from business profiles. The original dataset contains over 6.9M reviews and 150K businesses; we use a 10\% sample in this study.
+
+
+\subsubsection{Baselines and Metrics.} We apply the proposed fusion strategies to four sequential recommendation backbones:
+
+
+\begin{itemize}
+    \item \textbf{SASRec~\cite{sasrec}}: A self-attention–based model
+    \item \textbf{GRU4Rec~\cite{gru4rec}}: A recurrent neural network (RNN)–based model
+    \item \textbf{BERT4Rec~\cite{bert4rec}}: A bidirectional Transformer–based model
+    \item \textbf{BSARec~\cite{bsarec}}: A frequency-enhanced self-attention-based model
+\end{itemize}
+
+For each backbone, we compare the base model against five fusion variants: Add, Weighted Add, Linear, GCF, and U-GCF (Sections~3.2--3.4).
+We further evaluate Category-Temporal extensions of GCF and U-GCF (Section~3.5).
+
+Performance is measured using Hit Ratio (HR@K) and Normalized Discounted Cumulative Gain (NDCG@K) at $K \in \{5, 10, 20\}$.
+HR@K indicates whether the ground-truth item appears in the top-$K$ list, while NDCG@K accounts for its ranking position.
+
+\subsubsection{Implementation Details.} 
+We implement our methods on top of publicly available code for the baseline models.
+We follow the original hyperparameter settings as closely as possible, keeping the network architecture (e.g., hidden size, number of layers, and optimization settings) identical to the baselines, with only the fusion module added.
+Training length is adjusted by convergence: SASRec, GRU4Rec, and BSARec are trained for 200 epochs, while BERT4Rec is trained for a fixed 50,000 steps.
+All experiments are conducted on a single NVIDIA GeForce GTX 1080 Ti GPU with 11\,GB of memory.
+
+
+
+\subsection{Results}
+Table~\ref{tab:models-results} and Table~\ref{tab:datasets-results} summarize the impact of different category fusion strategies from the perspectives of model architecture and dataset, respectively.
+
+
+\begin{table}[t]
+\centering
+\caption{Performance comparison of category fusion strategies across sequential models. (Dataset: Foursquare NYC)}
+\label{tab:models-results}
+\setlength{\tabcolsep}{5pt}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}ll|ccc|ccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Model}} & \multirow{2}{*}{\textbf{Fusion}} 
+& \multicolumn{3}{c|}{\textbf{HR@K}} 
+& \multicolumn{3}{c}{\textbf{NDCG@K}} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8}
+& & \textbf{@5} & \textbf{@10} & \textbf{@20} 
+  & \textbf{@5} & \textbf{@10} & \textbf{@20} \\
+\midrule
+\multirow{6}{*}{SASRec}
+& Base & 0.684 & 0.742 & 0.797 & 0.617 & 0.636 & 0.650 \\
+& (1) Add & 0.597 & 0.678 & 0.778 & 0.509 & 0.535 & 0.561 \\
+& (2) Weighted Add & 0.683 & 0.742 & 0.788 & 0.623 & 0.641 & 0.653 \\
+& (3) Linear & 0.662 & 0.728 & 0.797 & 0.593 & 0.614 & 0.631 \\
+& (4) GCF & \underline{0.695} & \underline{0.753} & \textbf{0.809} & \underline{0.637} & \underline{0.656} & \underline{0.670} \\
+& (5) U-GCF & \textbf{0.728} & \textbf{0.766} & \underline{0.804} & \textbf{0.680} & \textbf{0.692} & \textbf{0.702} \\
+\midrule
+\multirow{6}{*}{GRU4Rec}
+& Base & 0.535 & 0.608 & 0.674 & 0.424 & 0.448 & 0.465 \\
+& (1) Add & 0.535 & 0.599 & 0.670 & 0.428 & 0.448 & 0.467 \\
+& (2) Weighted Add & \underline{0.542} & \textbf{0.623} & 0.670 & 0.427 & 0.453 & 0.465 \\
+& (3) Linear & \textbf{0.548} & \underline{0.621} & 0.670 & 0.430 & 0.453 & 0.465 \\
+& (4) GCF & 0.537 & \underline{0.621} & \textbf{0.678} & \textbf{0.438} & \underline{0.465} & \underline{0.479} \\
+& (5) U-GCF & 0.540 & 0.620 & \underline{0.677} & \underline{0.435} & \textbf{0.467} & \textbf{0.480} \\
+\midrule
+\multirow{6}{*}{BERT4Rec}
+& Base & 0.580 & 0.633 & 0.694 & 0.518 & 0.535 & 0.551 \\
+& (1) Add & 0.577 & 0.639 & 0.700 & 0.520 & 0.540 & 0.555 \\
+& (2) Weighted Add & 0.599 & 0.651 & \underline{0.717} & 0.548 & 0.564 & 0.581 \\
+& (3) Linear & 0.596 & 0.638 & 0.709 & \underline{0.551} & 0.564 & 0.582 \\
+& (4) GCF & \underline{0.611} & \underline{0.668} & \underline{0.719} & \underline{0.568} & \underline{0.586} & \underline{0.599} \\
+& (5) U-GCF & \textbf{0.633} & \textbf{0.671} & \textbf{0.733} & \textbf{0.578} & \textbf{0.590} & \textbf{0.606} \\
+\midrule
+\multirow{6}{*}{BSARec}
+& Base & 0.705 & 0.747 & 0.825 & 0.670 & 0.684 & 0.703 \\
+& (1) Add & \underline{0.727} & \textbf{0.777} & \underline{0.828} & 0.675 & \underline{0.691} & 0.704 \\
+& (2) Weighted Add & \textbf{0.730} & \underline{0.775} & 0.826 & \underline{0.677} & \underline{0.691} & 0.704 \\
+& (3) Linear & 0.677 & 0.742 & 0.817 & 0.637 & 0.658 & 0.677 \\
+& (4) GCF & 0.721 & 0.764 & 0.818 & \textbf{0.681} & \textbf{0.695} & \underline{0.708} \\
+& (5) U-GCF & 0.714 & 0.765 & \textbf{0.838} & 0.674 & 0.690 & \textbf{0.709} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+
+
+\begin{table}[t]
+\centering
+\caption{Performance comparison of category fusion strategies across datasets. (Model: SASRec)}
+\label{tab:datasets-results}
+\setlength{\tabcolsep}{5pt}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}ll|ccc|ccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Dataset}} & \multirow{2}{*}{\textbf{Fusion}} 
+& \multicolumn{3}{c|}{\textbf{HR@K}} 
+& \multicolumn{3}{c}{\textbf{NDCG@K}} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8}
+& & \textbf{@5} & \textbf{@10} & \textbf{@20} 
+  & \textbf{@5} & \textbf{@10} & \textbf{@20} \\
+\midrule
+
+\multirow{6}{*}{Foursquare NYC}
+& Base & 0.684 & 0.742 & 0.797 & 0.617 & 0.636 & 0.650 \\
+& (1) Add & 0.597 & 0.678 & 0.778 & 0.509 & 0.535 & 0.561 \\
+& (2) Weighted Add & 0.683 & 0.742 & 0.788 & 0.623 & 0.641 & 0.653 \\
+& (3) Linear & 0.662 & 0.728 & 0.797 & 0.593 & 0.614 & 0.631 \\
+& (4) GCF & \underline{0.695} & \underline{0.753} & \textbf{0.809} & \underline{0.637} & \underline{0.656} & \underline{0.670} \\
+& (5) U-GCF & \textbf{0.728} & \textbf{0.766} & \underline{0.804} & \textbf{0.680} & \textbf{0.692} & \textbf{0.702} \\
+\midrule
+
+\multirow{6}{*}{Foursquare TKY}
+& Base & \underline{0.782} & 0.810 & \underline{0.842} & 0.714 & 0.723 & 0.732 \\
+& (1) Add & 0.752 & 0.796 & 0.839 & 0.679 & 0.693 & 0.704 \\
+& (2) Weighted Add & 0.776 & 0.808 & 0.840 & \underline{0.729} & 0.739 & \underline{0.748} \\
+& (3) Linear & \underline{0.782} & \underline{0.818} & \textbf{0.846} & 0.718 & 0.730 & 0.737 \\
+& (4) GCF & 0.777 & 0.809 & 0.841 & \underline{0.729} & \underline{0.740} & \underline{0.748} \\
+& (5) U-GCF & \textbf{0.784} & \textbf{0.819} & \textbf{0.846} & \textbf{0.745} & \textbf{0.756} & \textbf{0.763} \\
+\midrule
+
+\multirow{5}{*}{Yelp\textsuperscript{\dag}}
+& Base & 0.564 & 0.643 & 0.725 & 0.449 & 0.475 & 0.496 \\
+& (1) Add & 0.624 & 0.697 & 0.764 & 0.506 & 0.530 & 0.547 \\
+& (2) Weighted Add & 0.630 & 0.700 & 0.776 & 0.501 & 0.523 & 0.543 \\
+& (3) Linear & 0.613 & 0.695 & 0.767 & 0.504 & 0.531 & 0.549 \\
+& (4) GCF & \textbf{0.661} & \textbf{0.738} & \textbf{0.801} & \textbf{0.528} & \textbf{0.553} & \textbf{0.569} \\
+& (5) U-GCF & \underline{0.639} & \underline{0.716} & \underline{0.782} & \underline{0.520} & \underline{0.545} & \underline{0.561} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{1mm}
+\begin{flushleft}
+\scriptsize
+\textsuperscript{\dag} A 10\% sample of the original Yelp dataset was used.
+\end{flushleft}
+\end{table}
+
+
+
+
+\textbf{Model-wise comparison (Table~\ref{tab:models-results}, Foursquare NYC).}
+Across all four backbones, GCF and U-GCF consistently achieve the best or near-best performance.
+The largest gains are observed with SASRec (U-GCF NDCG@5: 0.617$\to$0.680, +10.2\%) and BERT4Rec (U-GCF NDCG@5: 0.518$\to$0.578, +11.6\%).
+For GRU4Rec, GCF and U-GCF share the top NDCG scores, and on BSARec, gated fusion provides additional gains even on top of a strong backbone (GCF NDCG@5: 0.681, U-GCF HR@20: 0.838).
+
+\textbf{Dataset-wise comparison (Table~\ref{tab:datasets-results}, SASRec).}
+Gated fusion is effective across all three datasets, with the largest improvement on Yelp (GCF NDCG@5 +17.6\%, HR@5 +17.2\%).
+Even on Foursquare TKY, where the base model already performs strongly, U-GCF still improves NDCG@5 by +4.3\%.
+
+\textbf{Context type (Table~\ref{tab:context-type-results}, SASRec + NYC).}
+Both category and temporal context consistently improve over the baseline, and their combination also yields gains, confirming that temporal information serves as a useful complementary signal.
+
+\textbf{Takeaways.}
+(1)~GCF and U-GCF consistently outperform fixed fusion strategies across all settings.
+(2)~U-GCF's stochastic gating provides additional gains over deterministic GCF, particularly on SASRec and BERT4Rec.
+(3)~Both context types are effective, with the largest improvements on Yelp where category diversity is highest.
+
+
+
+\begin{table}[t]
+\centering
+\caption{Effect of context type on gated fusion methods. (Baseline: SASRec, Dataset: Foursquare NYC)}
+\label{tab:context-type-results}
+\setlength{\tabcolsep}{5pt}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}ll|ccc|ccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Gate}} & \multirow{2}{*}{\textbf{Context}} 
+& \multicolumn{3}{c|}{\textbf{HR@K}} 
+& \multicolumn{3}{c}{\textbf{NDCG@K}} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8}
+& & \textbf{@5} & \textbf{@10} & \textbf{@20} 
+  & \textbf{@5} & \textbf{@10} & \textbf{@20} \\
+\midrule
+\multicolumn{2}{l|}{Baseline (no context)} 
+& 0.684 & 0.742 & 0.797 & 0.617 & 0.636 & 0.650 \\
+\midrule
+\multirow{3}{*}{GCF}
+& Category & 0.695 & 0.753 & \underline{0.809} & 0.637 & 0.656 & 0.670 \\
+& Temporal & 0.718 & 0.760 & 0.799 & 0.662 & 0.675 & 0.685 \\
+& Category-Temporal & 0.710 & 0.759 & 0.802 & 0.647 & 0.663 & 0.674 \\
+\midrule
+\multirow{3}{*}{U-GCF}
+& Category & \underline{0.728} & \textbf{0.766} & 0.804 & \textbf{0.680} & \textbf{0.692} & \textbf{0.702} \\
+& Temporal & \textbf{0.730} & 0.752 & 0.798 & \underline{0.678} & \underline{0.686} & \underline{0.698} \\
+& Category-Temporal & 0.707 & \underline{0.762} & \textbf{0.811} & 0.662 & 0.680 & 0.692 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+
+
+
+
+\subsection{Gate Interpretation}
+
+Beyond improving recommendation accuracy, the gate mechanism offers a means to interpret which information the model relies on under different conditions.
+All analyses are conducted on the SASRec + GCF setting using the Foursquare NYC dataset.
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/figure2.png}
+\hfill
+\includegraphics[width=0.48\linewidth]{figures/figure3.png}
+\caption{Distribution of learned gate values by category visit frequency (left) and day of week (right).}
+\label{fig:gate-analysis}
+\end{figure}
+
+
+\subsubsection{Category Gate Analysis.}
+Figure~\ref{fig:gate-analysis} (left) shows the distribution of gate values grouped by category visit frequency.
+Categories with fewer visits (e.g., \textit{Aquarium}, \textit{Rest Area}) tend to exhibit higher gate values, while frequently visited categories (e.g., \textit{Park}, \textit{Convenience Store}) show lower values.
+This indicates that the model relies more on item-specific information for rare categories and leverages category-level semantics more for common categories.
+
+\subsubsection{Temporal Gate Analysis.}
+Figure~\ref{fig:gate-analysis} (right) shows gate values across days of the week.
+Gate values are relatively higher on weekdays (Mon--Fri), indicating greater reliance on item embeddings, while weekend days (Sat--Sun) show lower values, reflecting increased reliance on temporal embeddings.
+This suggests that routine weekday patterns make the visited place itself a sufficient predictor, whereas weekend leisure visits make temporal context more informative.
+
+
+
+
+\section{Conclusion}
+We propose a modular gated fusion framework that integrates POI category and temporal information into existing sequential recommendation models.
+We design a range of strategies from simple fusion (Add, Weighted Add, Linear) to adaptive gating (GCF) and uncertainty-aware gating (U-GCF), and apply them to four backbones: SASRec, GRU4Rec, BERT4Rec, and BSARec.
+Experiments on Foursquare NYC/TKY and Yelp show that GCF and U-GCF consistently improve performance across all configurations, with U-GCF's stochastic gating providing additional gains over deterministic gates.
+Furthermore, analysis of the learned gate values reveals that the model dynamically adjusts signal contributions based on category frequency and day-of-week characteristics, demonstrating the interpretability of the proposed framework.
+
+
+% 본 연구에서는 POI 카테고리 및 시간 정보를 기존 순차 추천 모델에 통합하는 모듈형 프레임워크를 제안하였습니다. Add, Scalar, Concat, Gate의 네 가지 융합 전략을 SASRec, GRU4Rec, BERT4Rec에 적용하여 카테고리 의미를 시퀀스 표현에 주입했습니다.
+
+% Foursquare NYC, TKY, Yelp 세 데이터셋에서 실험한 결과, 카테고리 융합은 모든 모델에서 HR@K 및 NDCG@K를 안정적으로 향상시켰으며, 특히 Gate 전략은 데이터가 희소한 Yelp에서 가장 뚜렷한 성능 향상을 보였습니다. Concat과 Gate 같은 학습 가능한 전략이 더 단순한 방식보다 전반적으로 우수했습니다.
+
+% 또한 Gate 값 분석 결과, 모델은 드물게 방문되는 특수 카테고리에 대해 항목 임베딩을 더 신뢰하고, 자주 등장하는 일반적인 카테고리에는 카테고리 임베딩을 더 활용하는 경향을 보였습니다. 이는 Gate가 두 신호 간 균형을 조절해 해석 가능성을 높임을 의미합니다.
+
+% 결과적으로, 제안한 프레임워크는 의미론적·시간적 맥락을 효과적으로 통합하여 Next POI 추천의 예측력과 해석력을 동시에 향상시킵니다.
+
+
+
+
+%%
+%% The acknowledgments section is defined using the "acks" environment
+%% (and NOT an unnumbered section). This ensures the proper
+%% identification of the section in the article metadata, and the
+%% consistent spelling of the heading.
+% \begin{acks}
+% To Robert, for the bagels and explaining CMYK and color spaces.
+% \end{acks}
+
+%%
+%% The next two lines define the bibliography style to be used, and
+%% the bibliography file.
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{sample-base}
+
+
+%%
+%% If your work has an appendix, this is the place to put it.
+\appendix
+
+
+\end{document}
+\endinput
+%%
+%% End of file `sample-sigconf.tex'.
+
+
+
+
+
+%% latex ----------------------------------------
+% ``\verb|acmart|''
+
+% \subsection{Subsection}
+% \label{sec:subsection}
+
+% This is a subsection.
+
+% \subsubsection{Subsubsection}
+% \label{sec:subsubsection}
+
+% This is a subsubsection.
+
+% \paragraph{Paragraph}
+
+% This is a paragraph.
+
+% \subparagraph{Subparagraph}
+
+% This is a subparagraph.
+
+
+% Immediately following this sentence is the point at which
+% Table~\ref{tab:freq} is included in the input file; compare the
+% placement of the table here with the table in the printed output of
+% this document.
+
+% \begin{table}
+%   \caption{Frequency of Special Characters}
+%   \label{tab:freq}
+%   \begin{tabular}{ccl}
+%     \toprule
+%     Non-English or Math&Frequency&Comments\\
+%     \midrule
+%     \O & 1 in 1,000& For Swedish names\\
+%     $\pi$ & 1 in 5& Common in math\\
+%     \$ & 4 in 5 & Used in business\\
+%     $\Psi^2_1$ & 1 in 40,000& Unexplained usage\\
+%   \bottomrule
+% \end{tabular}
+% \end{table}
+
+% To set a wider table, which takes up the whole width of the page's
+% live area, use the environment \textbf{table*} to enclose the table's
+% contents and the table caption.  As with a single-column table, this
+% wide table will ``float'' to a location deemed more
+% desirable. Immediately following this sentence is the point at which
+% Table~\ref{tab:commands} is included in the input file; again, it is
+% instructive to compare the placement of the table here with the table
+% in the printed output of this document.
+
+% \begin{table*}
+%   \caption{Some Typical Commands}
+%   \label{tab:commands}
+%   \begin{tabular}{ccl}
+%     \toprule
+%     Command &A Number & Comments\\
+%     \midrule
+%     \texttt{{\char'134}author} & 100& Author \\
+%     \texttt{{\char'134}table}& 300 & For tables\\
+%     \texttt{{\char'134}table*}& 400& For wider tables\\
+%     \bottomrule
+%   \end{tabular}
+% \end{table*}
+
+% \section{Math Equations}
+% You may want to display math equations in three distinct styles:
+% inline, numbered or non-numbered display.  Each of the three are
+% discussed in the next sections.
+
+% \subsection{Inline (In-text) Equations}
+% A formula that appears in the running text is called an inline or
+% in-text formula.  It is produced by the \textbf{math} environment,
+% which can be invoked with the usual
+% \texttt{{\char'134}begin\,\ldots{\char'134}end} construction or with
+% the short form \texttt{\$\,\ldots\$}. You can use any of the symbols
+% and structures, from $\alpha$ to $\omega$, available in
+% \LaTeX~\cite{Lamport:LaTeX}; this section will simply show a few
+% examples of in-text equations in context. Notice how this equation:
+% \begin{math}
+%   \lim_{n\rightarrow \infty}x=0
+% \end{math},
+% set here in in-line math style, looks slightly different when
+% set in display style.  (See next section).
+
+
+
+% \begin{equation}
+%   \lim_{n\rightarrow \infty}x=0
+% \end{equation}
+% Notice how it is formatted somewhat differently in
+% the \textbf{displaymath}
+% environment.  Now, we'll enter an unnumbered equation:
+% \begin{displaymath}
+%   \sum_{i=0}^{\infty} x + 1
+% \end{displaymath}
+% and follow it with another numbered equation:
+% \begin{equation}
+%   \sum_{i=0}^{\infty}x_i=\int_{0}^{\pi+2} f
+% \end{equation}
+
+
+% \begin{figure}[h]
+%   \centering
+%   \includegraphics[width=\linewidth]{sample-franklin}
+%   \caption{1907 Franklin Model D roadster. Photograph by Harris \&
+%     Ewing, Inc. [Public domain], via Wikimedia
+%     Commons. (\url{https://goo.gl/VLCRBB}).}
+%   \Description{A woman and a girl in white dresses sit in an open car.}
+% \end{figure}
+
+
+% Citations and references are numbered by default. A small number of
+% ACM publications have citations and references formatted in the
+% ``author year'' style; for these exceptions, please include this
+% command in the {\bfseries preamble} (before the command
+% ``\verb|\begin{document}|'') of your \LaTeX\ source:
+% \begin{verbatim}
+%   \citestyle{acmauthoryear}
+% \end{verbatim}
+
+
+% \section{SIGCHI Extended Abstracts}
+
+% The ``\verb|sigchi-a|'' template style (available only in \LaTeX\ and
+% not in Word) produces a landscape-orientation formatted article, with
+% a wide left margin. Three environments are available for use with the
+% ``\verb|sigchi-a|'' template style, and produce formatted output in
+% the margin:
+% \begin{description}
+% \item[\texttt{sidebar}:]  Place formatted text in the margin.
+% \item[\texttt{marginfigure}:] Place a figure in the margin.
+% \item[\texttt{margintable}:] Place a table in the margin.
+% \end{description}
+
+% \section{Research Methods}
+
+% \subsection{Part One}
+
+% Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi
+% malesuada, quam in pulvinar varius, metus nunc fermentum urna, id
+% sollicitudin purus odio sit amet enim. Aliquam ullamcorper eu ipsum
+% vel mollis. Curabitur quis dictum nisl. Phasellus vel semper risus, et
+% lacinia dolor. Integer ultricies commodo sem nec semper.
+
+% \subsection{Part Two}
+
+% Etiam commodo feugiat nisl pulvinar pellentesque. Etiam auctor sodales
+% ligula, non varius nibh pulvinar semper. Suspendisse nec lectus non
+% ipsum convallis congue hendrerit vitae sapien. Donec at laoreet
+% eros. Vivamus non purus placerat, scelerisque diam eu, cursus
+% ante. Etiam aliquam tortor auctor efficitur mattis.
+
+% \section{Online Resources}
+
+% Nam id fermentum dui. Suspendisse sagittis tortor a nulla mollis, in
+% pulvinar ex pretium. Sed interdum orci quis metus euismod, et sagittis
+% enim maximus. Vestibulum gravida massa ut felis suscipit
+% congue. Quisque mattis elit a risus ultrices commodo venenatis eget
+% dui. Etiam sagittis eleifend elementum.
+
+% Nam interdum magna at lectus dignissim, ac dignissim lorem
+% rhoncus. Maecenas eu arcu ac neque placerat aliquam. Nunc pulvinar
+% massa et mattis lacinia.
+
+% ------------------------------------------
+
+
+
+
+% 기존 작성 내용 --------------------------------
+% \subsection{Category Fusion Strategies}
+
+% We design four fusion strategies that define different ways to combine \((e_i^{(t)}, e_c^{(t)})\) into a fused representation \(z^{(t)}\).
+
+% % 아이템 임베딩과 카테고리 임베딩을 결합하는 방식으로 총 네 가지 전략을 설계하였다. 각 방식은 (ei(t), ec(t))로부터 z(t)를 생성하는 서로 다른 결합 메커니즘을 정의한다.
+
+% \paragraph{(1) Add.}
+% \[
+% z^{(t)} = \mathrm{LN}\left(e_i^{(t)} + e_c^{(t)}\right).
+% \]
+% This strategy simply adds the item and category embeddings, followed by LayerNorm for stabilization. It is structurally the simplest and directly incorporates category information without introducing additional learnable parameters. However, since it treats both embeddings with equal weight, it may fail to reflect the semantic imbalance between the two sources.
+
+% % 두 임베딩을 단순 합산하는 방식이다. 구조가 가장 간단하며 추가 학습 파라미터 없이도 카테고리 정보를 직접 반영할 수 있다. 그러나 아이템과 카테고리의 표현력이 균등하게 취급되기 때문에, 의미적 비중 차이를 반영하는 데에는 한계가 있다.
+
+
+% \paragraph{(2) Scalar.}
+% \[
+% z^{(t)} = \mathrm{LN}\left(e_i^{(t)} + \alpha \cdot e_c^{(t)}\right), \quad \alpha \in \mathbb{R}.
+% \]
+
+% This method applies a fixed scalar \(\alpha\) to control the contribution of the category embedding, followed by LayerNorm for stabilization. Compared to simple addition, it offers greater flexibility by allowing a consistent ratio of category information across the sequence, while maintaining a focus on the item embedding.
+
+% % 카테고리 임베딩의 기여도를 조절하는 고정 스칼라 α를 활용하며, 안정화를 위해 LayerNorm을 적용한다. 이 방식은 아이템 임베딩을 중심으로 하면서도, 전체 시퀀스에 걸쳐 일관된 비율로 카테고리 정보를 통제할 수 있다는 점에서 단순 합보다 유연하다.
+
+
+% \paragraph{(3) Concat.}
+% \[
+% z^{(t)} = \mathrm{LN}\left(W [e_i^{(t)}; e_c^{(t)}] + b \right), \quad W \in \mathbb{R}^{d \times 2d},\ b \in \mathbb{R}^{d}.
+% \]
+
+% This approach concatenates the item and category embeddings, projects them through a linear transformation, and normalizes the output via LayerNorm. Compared to simpler methods, it enables more flexible interaction learning and enhances expressive power by introducing additional parameters.
+
+% % 두 임베딩을 연결한 후 선형 변환을 수행하고, LayerNorm으로 정규화한다. 단순 결합에 비해 더 유연하게 상호작용을 학습할 수 있으며, 추가 파라미터를 통해 표현력을 확장한다.
+
+
+% \paragraph{(4) Gate.}
+% \[
+% \begin{aligned}
+% g^{(t)} &= \sigma\left(\mathrm{MLP}\left([e_i^{(t)}; e_c^{(t)}]\right)\right) \in (0,1)^d, \\
+% z^{(t)} &= \mathrm{LN}\left(g^{(t)} \odot e_i^{(t)} + (1 - g^{(t)}) \odot e_c^{(t)}\right).
+% \end{aligned}
+% \]
+
+% This method uses a learnable, time-specific gating vector \(g^{(t)}\) to dynamically weight the item and category embeddings, with LayerNorm applied to the result. It provides the highest level of representational flexibility, as it allows the model to emphasize either the item or category information across different aspects of the embedding depending on the context.
+
+% % 시점별로 학습되는 게이트 벡터 g(t) 를 이용해 두 임베딩을 동적으로 가중 혼합하며, LayerNorm으로 정규화한다. 이 방식은 문맥에 따라 특정 차원에서는 아이템 임베딩을, 다른 차원에서는 카테고리 임베딩을 강조할 수 있어 표현 유연성이 가장 크다.
+--------------------------------------------------

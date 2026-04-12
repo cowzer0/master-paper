@@ -1,6 +1,11 @@
 # Raw data (large files, ~9GB)
 SASRec/data_raw/
 
+# STAN preprocessed data and cache
+STAN/data/
+STAN/*.pkl
+STAN/*.npy
+
 # Model checkpoints
 *.pth
 
