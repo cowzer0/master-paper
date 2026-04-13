@@ -33,7 +33,20 @@ class SASRec(torch.nn.Module):
         self.item_num = item_num
 
         self.category_method = category_method  # (str) None, add, scalar, concat, gate, uc_gate, bayes_gate
-        self.context_method = context_method  # (str) None, gate
+        self.context_method = context_method  # (str) None, gate, bayes_gate
+
+        # Supported bayesian combinations:
+        # - category_method='bayes_gate', context_method='None' (category-only U-GCF)
+        # - category_method='None', context_method='bayes_gate' (time-only U-GCF)
+        # - category_method='bayes_gate', context_method='bayes_gate' (category-temporal U-GCF)
+        if self.context_method == 'bayes_gate' and self.category_method not in ['None', 'bayes_gate']:
+            raise NotImplementedError(
+                "context_method='bayes_gate' currently supports category_method in ['None', 'bayes_gate'] only."
+            )
+        if self.category_method == 'bayes_gate' and self.context_method not in ['None', 'bayes_gate']:
+            raise NotImplementedError(
+                "category_method='bayes_gate' currently supports context_method in ['None', 'bayes_gate'] only."
+            )
 
         self.dev = args.device
         self.norm_first = args.norm_first
@@ -108,8 +121,6 @@ class SASRec(torch.nn.Module):
 
         # [추가4] Bayesian gate (cat-only, seq-fusion 중심 최소 구현)
         elif self.category_method == 'bayes_gate':
-            if self.context_method != 'None':
-                raise NotImplementedError("category_method='bayes_gate' currently supports context_method='None' only.")
             self.fuse_ln = torch.nn.LayerNorm(args.hidden_units, eps=1e-8)
             # outputs 2d -> [mu, log_sigma]
             self.gate_cat_params = torch.nn.Sequential(
@@ -117,17 +128,35 @@ class SASRec(torch.nn.Module):
                 torch.nn.ReLU(),
                 torch.nn.Linear(args.hidden_units, 2*args.hidden_units)
             )
+            # category-temporal U-GCF:
+            # predict [mu, log_sigma] for 3-way logits (item/category/time) at each timestep.
+            if self.context_method == 'bayes_gate':
+                self.ctx_proj = torch.nn.Linear(5, args.hidden_units)  # [sin_h, cos_h, sin_d, cos_d, log1p(delta)]
+                self.ctx_fuse_ln = torch.nn.LayerNorm(args.hidden_units, eps=1e-8)
+                self.gate_cat_time_params = torch.nn.Sequential(
+                    torch.nn.Linear(3 * args.hidden_units, args.hidden_units),
+                    torch.nn.ReLU(),
+                    torch.nn.Linear(args.hidden_units, 6)  # [mu_i,mu_c,mu_u, log_sigma_i,log_sigma_c,log_sigma_u]
+                )
 
         if self.category_method == 'None' and self.context_method != 'None':
             self.ctx_proj  = torch.nn.Linear(5, args.hidden_units)  # [sin_h, cos_h, sin_d, cos_d, log1p(delta)]
             self.ctx_fuse_ln = torch.nn.LayerNorm(args.hidden_units, eps=1e-8)
             # 카테고리 없이 시간만 게이팅
-            self.gate_time = torch.nn.Sequential(
-                torch.nn.Linear(2*args.hidden_units, args.hidden_units),
-                torch.nn.ReLU(),
-                torch.nn.Linear(args.hidden_units, args.hidden_units),
-                torch.nn.Sigmoid()
-            )
+            if self.context_method == 'gate':
+                self.gate_time = torch.nn.Sequential(
+                    torch.nn.Linear(2*args.hidden_units, args.hidden_units),
+                    torch.nn.ReLU(),
+                    torch.nn.Linear(args.hidden_units, args.hidden_units),
+                    torch.nn.Sigmoid()
+                )
+            elif self.context_method == 'bayes_gate':
+                # outputs 2d -> [mu, log_sigma]
+                self.gate_time_params = torch.nn.Sequential(
+                    torch.nn.Linear(2*args.hidden_units, args.hidden_units),
+                    torch.nn.ReLU(),
+                    torch.nn.Linear(args.hidden_units, 2*args.hidden_units)
+                )
 
                 
         # position embedding
@@ -233,6 +262,42 @@ class SASRec(torch.nn.Module):
         fused = self.ctx_fuse_ln(g * e_item + (1.0 - g) * u_t)
         return (fused, g) if collect_gate else fused
 
+    # (B-bayes) category_method = 'None' and context_method = 'bayes_gate'
+    # Bayesian time gate:
+    #   [mu, log_sigma] = MLP([e_item; u_t])
+    #   u = mu + sigma * eps  (train only, reparam), else u = mu
+    #   g = sigmoid(u)
+    #   KL(q(u|x)||N(0,1)) = 0.5 * (mu^2 + sigma^2 - 1 - log(sigma^2))
+    def _fuse_time_bayes(self, e_item, u_t, mask=None, collect_gate=False, compute_kl=False):
+        params = self.gate_time_params(torch.cat([e_item, u_t], dim=-1))  # (B,T,2d)
+        mu, log_sigma = torch.chunk(params, 2, dim=-1)                    # (B,T,d), (B,T,d)
+        sigma = torch.exp(log_sigma)
+
+        if self.training:
+            eps = torch.randn_like(mu)
+            u = mu + sigma * eps
+        else:
+            u = mu
+
+        g = torch.sigmoid(u)                                               # (B,T,d)
+        fused = self.ctx_fuse_ln(g * e_item + (1.0 - g) * u_t)
+
+        kl = None
+        if compute_kl:
+            kl_vec = 0.5 * (mu.pow(2) + sigma.pow(2) - 1.0 - 2.0 * log_sigma)  # (B,T,d)
+            kl_pos = kl_vec.sum(dim=-1)                                         # (B,T)
+            if mask is not None:
+                m = mask.to(dtype=kl_pos.dtype)
+                kl_pos = kl_pos * m
+                denom = m.sum().clamp_min(1.0)
+                kl = kl_pos.sum() / denom
+            else:
+                kl = kl_pos.mean()
+
+        if collect_gate:
+            return fused, g, kl
+        return fused, None, kl
+
 
     # (C) category_method = 'gate' and context_method = 'gate'
     # Cat+Time 3-simplex: z = LN(w_i * e_item + w_c * e_cat + w_u * u_t)
@@ -265,6 +330,46 @@ class SASRec(torch.nn.Module):
         w_i, w_c, w_u = w[:, :, 0, :], w[:, :, 1, :], w[:, :, 2, :]
         fused = self.fuse_ln(w_i * e_item + w_c * e_cat + w_u * u_t)
         return (fused, w_i, w_c, w_u) if collect_gate else fused
+
+    # (C-bayes) category_method = 'bayes_gate' and context_method = 'bayes_gate'
+    # Category-Temporal U-GCF:
+    #   [mu, log_sigma] = MLP([e_item; e_cat; u_t]), shape (B,T,6) with 3-way logits
+    #   u = mu + sigma * eps (train), else u = mu
+    #   w = softmax(u), z = LN(w_i*e_item + w_c*e_cat + w_u*u_t)
+    #   KL(q(u|x)||N(0,I)) averaged on valid positions
+    def _fuse_cat_time_bayes(self, e_item, e_cat, u_t, mask=None, collect_gate=False, compute_kl=False):
+        params = self.gate_cat_time_params(torch.cat([e_item, e_cat, u_t], dim=-1))  # (B,T,6)
+        mu, log_sigma = torch.chunk(params, 2, dim=-1)                                 # (B,T,3), (B,T,3)
+        sigma = torch.exp(log_sigma)
+
+        if self.training:
+            eps = torch.randn_like(mu)
+            logits = mu + sigma * eps
+        else:
+            logits = mu
+
+        w = torch.softmax(logits, dim=-1)  # (B,T,3)
+        w_i = w[:, :, 0:1]                 # (B,T,1)
+        w_c = w[:, :, 1:2]                 # (B,T,1)
+        w_u = w[:, :, 2:3]                 # (B,T,1)
+        fused = self.fuse_ln(w_i * e_item + w_c * e_cat + w_u * u_t)
+
+        kl = None
+        if compute_kl:
+            # KL per time-step across the 3 logits:
+            # 0.5 * sum_j (mu_j^2 + sigma_j^2 - 1 - 2*log_sigma_j)
+            kl_pos = 0.5 * (mu.pow(2) + sigma.pow(2) - 1.0 - 2.0 * log_sigma).sum(dim=-1)  # (B,T)
+            if mask is not None:
+                m = mask.to(dtype=kl_pos.dtype)
+                kl_pos = kl_pos * m
+                denom = m.sum().clamp_min(1.0)
+                kl = kl_pos.sum() / denom
+            else:
+                kl = kl_pos.mean()
+
+        if collect_gate:
+            return fused, (w_i, w_c, w_u), kl
+        return fused, None, kl
         
 
 
@@ -294,24 +399,39 @@ class SASRec(torch.nn.Module):
 
 
     # ============================== 여기부터 수정 이어서 ==============================
-    def _fuse_embeddings(self, item_emb, cat_emb=None, cat_ids=None, time_ctx=None, collect_gate=False):
+    def _fuse_embeddings(self, item_emb, cat_emb=None, cat_ids=None, time_ctx=None, collect_gate=False, seq_mask=None):
         
         if self.category_method == 'None':
             # SASRec
-            if (self.context_method == 'None' or (self.context_method == 'gate' and time_ctx is None)):
+            if (self.context_method == 'None' or (self.context_method != 'None' and time_ctx is None)):
                 return item_emb
 
             # SASRec + Time
-            elif (self.context_method == 'gate' and time_ctx is not None):
+            elif (self.context_method != 'None' and time_ctx is not None):
                 feats = self._build_ctx_features(time_ctx)          # (B,T,5)
                 u_t = self.ctx_proj(feats)                        # (B,T,d)
-                if collect_gate:
-                    fused, gate = self._fuse_time(item_emb, u_t, collect_gate=True)
-                    self._last_gate = gate
+                if self.context_method == 'gate':
+                    if collect_gate:
+                        fused, gate = self._fuse_time(item_emb, u_t, collect_gate=True)
+                        self._last_gate = gate
+                        return fused
+                    else:
+                        fused = self._fuse_time(item_emb, u_t, collect_gate=False)
+                        return fused
+                elif self.context_method == 'bayes_gate':
+                    fused, gate, kl = self._fuse_time_bayes(
+                        item_emb, u_t,
+                        mask=seq_mask,
+                        collect_gate=collect_gate,
+                        compute_kl=bool(self.training)
+                    )
+                    if collect_gate and (gate is not None):
+                        self._last_gate = gate
+                    if (kl is not None) and self.training:
+                        self._last_kl = kl
                     return fused
                 else:
-                    fused = self._fuse_time(item_emb, u_t, collect_gate=False)
-                    return fused
+                    raise NotImplementedError(f"Unsupported context_method: {self.context_method}")
 
         
         elif self.category_method == 'add':
@@ -373,18 +493,34 @@ class SASRec(torch.nn.Module):
         elif self.category_method == 'bayes_gate':
             # pos/neg/predict 후보 융합은 항상 deterministic: u=mu, g=sigmoid(mu)
             # (샘플링+KL은 log2feats()의 시퀀스 입력에서만 수행)
-            if self.context_method != 'None':
-                raise NotImplementedError("category_method='bayes_gate' currently supports context_method='None' only.")
             if cat_emb is None:
                 raise ValueError("cat_emb must be provided when category_method == 'bayes_gate'")
+            if (self.context_method == 'None' or (self.context_method == 'bayes_gate' and time_ctx is None)):
+                params = self.gate_cat_params(torch.cat([item_emb, cat_emb], dim=-1))  # (..., 2d)
+                mu, _log_sigma = torch.chunk(params, 2, dim=-1)                        # (..., d), (..., d)
+                g = torch.sigmoid(mu)                                                  # (..., d)
+                fused = self.fuse_ln(g * item_emb + (1.0 - g) * cat_emb)
+                if collect_gate:
+                    self._last_gate = g
+                return fused
 
-            params = self.gate_cat_params(torch.cat([item_emb, cat_emb], dim=-1))  # (..., 2d)
-            mu, _log_sigma = torch.chunk(params, 2, dim=-1)                        # (..., d), (..., d)
-            g = torch.sigmoid(mu)                                                  # (..., d)
-            fused = self.fuse_ln(g * item_emb + (1.0 - g) * cat_emb)
-            if collect_gate:
-                self._last_gate = g
-            return fused
+            elif (self.context_method == 'bayes_gate' and time_ctx is not None):
+                feats = self._build_ctx_features(time_ctx)         # (B,T,5)
+                u_t = self.ctx_proj(feats)                         # (B,T,d)
+                fused, gates, kl = self._fuse_cat_time_bayes(
+                    item_emb, cat_emb, u_t,
+                    mask=seq_mask,
+                    collect_gate=collect_gate,
+                    compute_kl=bool(self.training)
+                )
+                if collect_gate and (gates is not None):
+                    self._last_gate = gates
+                if (kl is not None) and self.training:
+                    self._last_kl = kl
+                return fused
+
+            else:
+                raise NotImplementedError(f"Unsupported context_method for bayes_gate category: {self.context_method}")
 
 
     def _build_ctx_features(self, time_ctx):
@@ -444,26 +580,37 @@ class SASRec(torch.nn.Module):
                 seqs = self._fuse_embeddings(item_emb)
 
             # SASRec + Time
-            elif self.context_method == 'gate':
-                seqs = self._fuse_embeddings(item_emb, time_ctx=time_ctx, collect_gate=collect_gate)
+            elif self.context_method in ['gate', 'bayes_gate']:
+                pad_mask = (item_ids != 0)  # (B,T)
+                seqs = self._fuse_embeddings(item_emb, time_ctx=time_ctx, collect_gate=collect_gate, seq_mask=pad_mask)
 
         elif self.category_method == 'bayes_gate':
-            if self.context_method != 'None':
-                raise NotImplementedError("category_method='bayes_gate' currently supports context_method='None' only.")
             if cat_emb is None:
                 raise ValueError("cat_seqs must be provided when category_method == 'bayes_gate'")
-            pad_mask = (item_ids != 0)  # (B,T)
-            fused, g, kl = self._fuse_cat_bayes(
-                item_emb, cat_emb,
-                mask=pad_mask,
-                collect_gate=collect_gate,
-                compute_kl=bool(self.training)
-            )
-            if collect_gate and (g is not None):
-                self._last_gate = g
-            if (kl is not None) and self.training:
-                self._last_kl = kl
-            seqs = fused
+            if self.context_method == 'None':
+                pad_mask = (item_ids != 0)  # (B,T)
+                fused, g, kl = self._fuse_cat_bayes(
+                    item_emb, cat_emb,
+                    mask=pad_mask,
+                    collect_gate=collect_gate,
+                    compute_kl=bool(self.training)
+                )
+                if collect_gate and (g is not None):
+                    self._last_gate = g
+                if (kl is not None) and self.training:
+                    self._last_kl = kl
+                seqs = fused
+            elif self.context_method == 'bayes_gate':
+                pad_mask = (item_ids != 0)  # (B,T)
+                seqs = self._fuse_embeddings(
+                    item_emb,
+                    cat_emb=cat_emb,
+                    time_ctx=time_ctx,
+                    collect_gate=collect_gate,
+                    seq_mask=pad_mask
+                )
+            else:
+                raise NotImplementedError(f"Unsupported context_method for bayes_gate category: {self.context_method}")
 
         elif self.category_method in ['add', 'scalar', 'concat', 'gate', 'uc_gate']:
             if self.context_method == 'None':

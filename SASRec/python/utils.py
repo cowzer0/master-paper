@@ -443,7 +443,7 @@ def evaluate(model, dataset, args,
             else:
                 if (category_method in ['gate', 'uc_gate', 'bayes_gate']) and (context_method == 'None'):
                     gc = g
-                elif (category_method == 'None') and (context_method == 'gate'):
+                elif (category_method == 'None') and (context_method != 'None'):
                     gu = g
 
             def _to_np(x):

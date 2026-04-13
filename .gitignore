@@ -1,5 +1,23 @@
+# Backup
+backup/
+**/*_backup_*
+**/*backup*.py
+**/*backup*.md
+**/*backup*.ipynb
+**/result_analy_20*.ipynb
+
+# macOS
+.DS_Store
+
 # Raw data (large files, ~9GB)
 SASRec/data_raw/
+
+# SASRec training artifacts
+SASRec/python/log/
+SASRec/python/log_backup/
+SASRec/python/log_train/
+SASRec/output/
+SASRec/result.zip
 
 # STAN preprocessed data and cache
 STAN/data/
