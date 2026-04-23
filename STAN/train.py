@@ -21,19 +21,39 @@ def calculate_acc(prob, label):
     return np.array(acc_train)
 
 
-## [추가] HR@K, NDCG@K 계산 함수 — 우리 논문의 평가 프로토콜과 통일
-def calculate_metrics(prob, label):
-    """HR@K, NDCG@K (K=5, 10, 20). Full ranking over all POIs."""
-    # prob (N, L), label (N)
+## [추가] HR@K, NDCG@K 계산 함수 — SASRec과 동일한 sampled evaluation (GT + 100 negatives)
+def calculate_metrics(prob, label, rated_set=None, num_neg=100):
+    """HR@K, NDCG@K (K=5, 10, 20).
+    rated_set: 1-indexed location IDs (user's visited items, to exclude from negatives).
+               SASRec과 동일 프로토콜: GT 1개 + random negative 100개 = 101개 중 rank 계산.
+    """
+    # prob (N, L), label (N, 0-indexed)
     ks = [5, 10, 20]
     hr = np.zeros(len(ks))
     ndcg = np.zeros(len(ks))
 
+    l_m = prob.shape[1]  # 전체 location 수
     label_np = to_npy(label)
+    # rated → 0-indexed excluded set (1-indexed loc_id → 0-indexed prob index)
+    excluded_0idx = {r - 1 for r in rated_set if r > 0} if rated_set else set()
+
     for j in range(prob.shape[0]):
-        scores = to_npy(prob[j])          # (L,)
-        gt = int(label_np[j])             # ground truth (0-indexed)
-        rank = int((scores > scores[gt]).sum())  # 0-based rank
+        scores = to_npy(prob[j])   # (L,)
+        gt = int(label_np[j])      # GT: 0-indexed
+
+        # 100개 negative 샘플링 (GT 및 rated items 제외) — SASRec utils.py와 동일 방식
+        excluded = excluded_0idx | {gt}
+        negatives = []
+        while len(negatives) < num_neg:
+            t = random.randint(0, l_m - 1)
+            if t not in excluded:
+                negatives.append(t)
+
+        # GT를 index 0에 배치 (SASRec 레이아웃과 동일)
+        item_idx = [gt] + negatives
+        scores_sampled = scores[item_idx]                          # (101,)
+        rank = int((-scores_sampled).argsort().argsort()[0])       # GT rank among 101
+
         for i, k in enumerate(ks):
             if rank < k:
                 hr[i] += 1
@@ -86,16 +106,18 @@ class DataSet(data.Dataset):
 
 
 class Trainer:
-    def __init__(self, model, record):
+    def __init__(self, model, record, num_epoch=10, opt_state=None, kl_beta=1e-3):  ## [수정] kl_beta 추가
         # load other parameters
         self.model = model.to(device)
         self.records = record
-        self.start_epoch = record['epoch'][-1] if load else 1
+        self.start_epoch = record['epoch'][-1] + 1 if load else 1  ## [수정] +1: 마지막 저장 epoch 다음부터 시작
         self.num_neg = 10
         self.interval = 1000
-        self.batch_size = 1 # N = 1
+        self.batch_size = 1
         self.learning_rate = 3e-3
-        self.num_epoch = 100
+        self.num_epoch = num_epoch  ## [수정] 하드코딩 100 → 파라미터
+        self.opt_state = opt_state  ## [추가] resume 시 optimizer state 복원용
+        self.kl_beta = kl_beta      ## [추가] KL 가중치 (bayes_gate 전용, gate/None은 kl=0이므로 무해)
         self.threshold = np.mean(record['acc_valid'][-1]) if load else 0  # 0 if not update
 
         # (NUM, M, 3), (NUM, M, M, 2), (L, L), (NUM, M, M), (NUM, M), (NUM) i.e. [*M]
@@ -109,6 +131,8 @@ class Trainer:
         # set optimizer
         optimizer = optim.Adam(self.model.parameters(), lr=self.learning_rate, weight_decay=0)
         scheduler = optim.lr_scheduler.StepLR(optimizer, step_size=1000, gamma=1)
+        if self.opt_state is not None:  ## [추가] resume 시 optimizer state 복원
+            optimizer.load_state_dict(self.opt_state)
 
         for t in range(self.num_epoch):
             # settings or validation and test
@@ -124,13 +148,11 @@ class Trainer:
                 # get batch data, (N, M, 3), (N, M, M, 2), (N, M, M), (N, M), (N)
                 person_input, person_m1, person_m2t, person_label, person_traj_len = item
 
-                # first, try batch_size = 1 and mini_batch = 1
+                self.model.train()  ## [추가] user별 inner loop 시작 시 train mode 보장
 
                 input_mask = torch.zeros((self.batch_size, max_len, 3), dtype=torch.long).to(device)
                 m1_mask = torch.zeros((self.batch_size, max_len, max_len, 2), dtype=torch.float32).to(device)
                 for mask_len in range(1, person_traj_len[0]+1):  # from 1 -> len
-                    # if mask_len != person_traj_len[0]:
-                    #     continue
                     input_mask[:, :mask_len] = 1.
                     m1_mask[:, :mask_len, :mask_len] = 1.
 
@@ -140,12 +162,14 @@ class Trainer:
                     train_label = person_label[:, mask_len - 1]  # (N)
                     train_len = torch.zeros(size=(self.batch_size,), dtype=torch.long).to(device) + mask_len
 
-                    prob = self.model(train_input, train_m1, self.mat2s, train_m2t, train_len)  # (N, L)
+                    ## [수정] val/test는 eval mode로 실행 (bayes_gate: μ만 사용, dropout 비활성화)
+                    if mask_len >= person_traj_len[0] - 1:
+                        self.model.eval()
+                    prob, kl = self.model(train_input, train_m1, self.mat2s, train_m2t, train_len)  # (N, L), scalar
 
                     if mask_len <= person_traj_len[0] - 2:  # only training
-                        # nn.utils.clip_grad_norm_(self.model.parameters(), 10)
                         prob_sample, label_sample = sampling_prob(prob, train_label, self.num_neg)
-                        loss_train = F.cross_entropy(prob_sample, label_sample)
+                        loss_train = F.cross_entropy(prob_sample, label_sample) + self.kl_beta * kl  ## [수정] KL loss 추가
                         loss_train.backward()
                         optimizer.step()
                         optimizer.zero_grad()
@@ -154,20 +178,19 @@ class Trainer:
                     elif mask_len == person_traj_len[0] - 1:  # only validation
                         valid_size += person_input.shape[0]
                         acc_valid += calculate_acc(prob, train_label)
-                        ## [추가] HR/NDCG 누적
-                        h, n = calculate_metrics(prob, train_label)
+                        ## [수정] SASRec 동일 프로토콜: rated set 전달 (1-indexed, 0=padding 제외)
+                        rated = set(to_npy(person_input[0, :, 1]).tolist()) - {0}
+                        h, n = calculate_metrics(prob, train_label, rated_set=rated)
                         hr_valid += h
                         ndcg_valid += n
-                        ## [추가 끝]
 
                     elif mask_len == person_traj_len[0]:  # only test
                         test_size += person_input.shape[0]
                         acc_test += calculate_acc(prob, train_label)
-                        ## [추가] HR/NDCG 누적
-                        h, n = calculate_metrics(prob, train_label)
+                        rated = set(to_npy(person_input[0, :, 1]).tolist()) - {0}
+                        h, n = calculate_metrics(prob, train_label, rated_set=rated)
                         hr_test += h
                         ndcg_test += n
-                        ## [추가 끝]
 
                 bar.update(self.batch_size)
             bar.close()
@@ -177,17 +200,17 @@ class Trainer:
             hr_valid_avg = hr_valid / valid_size
             ndcg_valid_avg = ndcg_valid / valid_size
             print('epoch:{}, time:{:.0f}s, valid_acc:{}'.format(
-                self.start_epoch + t, time.time() - start, acc_valid))
+                self.start_epoch + t, time.time() - start, acc_valid), flush=True)
             print('  valid HR@[5,10,20]:{}, NDCG@[5,10,20]:{}'.format(
-                np.round(hr_valid_avg, 4), np.round(ndcg_valid_avg, 4)))
+                np.round(hr_valid_avg, 4), np.round(ndcg_valid_avg, 4)), flush=True)
 
             acc_test = np.array(acc_test) / test_size
             hr_test_avg = hr_test / test_size
             ndcg_test_avg = ndcg_test / test_size
             print('epoch:{}, time:{:.0f}s, test_acc:{}'.format(
-                self.start_epoch + t, time.time() - start, acc_test))
+                self.start_epoch + t, time.time() - start, acc_test), flush=True)
             print('  test  HR@[5,10,20]:{}, NDCG@[5,10,20]:{}'.format(
-                np.round(hr_test_avg, 4), np.round(ndcg_test_avg, 4)))
+                np.round(hr_test_avg, 4), np.round(ndcg_test_avg, 4)), flush=True)
             ## [수정 끝]
 
             self.records['acc_valid'].append(acc_valid)
@@ -200,13 +223,20 @@ class Trainer:
             ## [추가 끝]
             self.records['epoch'].append(self.start_epoch + t)
 
+            ## [추가] epoch별 checkpoint 저장
+            current_epoch = self.start_epoch + t
+            ckpt = {'state_dict': self.model.state_dict(),
+                    'optimizer': optimizer.state_dict(),  ## [추가] optimizer state 저장
+                    'records': self.records,
+                    'time': time.time() - start}
+            torch.save(ckpt, 'checkpoint_stan_' + dname + '.pth')                          # 최신 (resume용)
+            torch.save(ckpt, f'checkpoint_stan_{dname}_epoch{current_epoch}.pth')          # epoch별 보관
+            ## [추가 끝]
+
             if self.threshold < np.mean(acc_valid):
                 self.threshold = np.mean(acc_valid)
                 # save the model
-                torch.save({'state_dict': self.model.state_dict(),
-                            'records': self.records,
-                            'time': time.time() - start},
-                           'best_stan_win_1000_' + dname + '.pth')
+                torch.save(ckpt, 'best_stan_' + dname + '.pth')  ## [수정] 파일명 통일
 
     def inference(self):
         user_ids = []
@@ -236,7 +266,7 @@ class Trainer:
                     train_label = person_label[:, mask_len - 1]  # (N)
                     train_len = torch.zeros(size=(self.batch_size,), dtype=torch.long).to(device) + mask_len
 
-                    prob = self.model(train_input, train_m1, self.mat2s, train_m2t, train_len)  # (N, L)
+                    prob, _ = self.model(train_input, train_m1, self.mat2s, train_m2t, train_len)  # (N, L)  ## [수정] tuple unpack
 
                     if mask_len <= person_traj_len[0] - 2:  # only training
                         continue
@@ -256,8 +286,26 @@ class Trainer:
 
 
 if __name__ == '__main__':
+    ## [추가] argparse: --dataset, --num_epoch, --load, --category_method
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--dataset', default='NYC', type=str, help='Dataset name (NYC or TKY)')
+    ap.add_argument('--num_epoch', default=5, type=int, help='Number of epochs to run this session')
+    ap.add_argument('--load', action='store_true', help='Resume from checkpoint_stan_{dataset}.pth')
+    ap.add_argument('--debug_users', default=None, type=int, help='Number of users for debug (None=all users)')
+    ap.add_argument('--category_method', default='None',                                           ## [수정] 논문 Section 3.2~3.4 전체 방법 지원
+                    choices=['None', 'add', 'weighted_add', 'linear', 'gate', 'bayes_gate'],
+                    help='Category fusion method: None | add | weighted_add | linear | gate (GCF) | bayes_gate (U-GCF)')
+    ap.add_argument('--kl_beta', default=1e-3, type=float,                                        ## [추가] KL 가중치
+                    help='KL regularization weight for bayes_gate (default: 1e-3)')               ## [추가]
+    ap.add_argument('--warmstart_path', default=None, type=str,                                   ## [추가] warm-start
+                    help='Baseline checkpoint for warm-start (strict=False). '                    ## [추가]
+                         'GCF/U-GCF 전용: backbone 가중치 로드, 새 gate 파라미터는 random init.')   ## [추가]
+    args_cli = ap.parse_args()
+    dname = args_cli.dataset
+    ## [추가 끝]
+
     # load data
-    dname = 'NYC'
     file = open('./data/' + dname + '_data.pkl', 'rb')
     file_data = joblib.load(file)
     # tensor(NUM, M, 3), np(NUM, M, M, 2), np(L, L), np(NUM, M, M), tensor(NUM, M), np(NUM)
@@ -267,15 +315,23 @@ if __name__ == '__main__':
 
     ## [수정] k-core 필터링 적용 시 전체 유저 사용 가능.
     ## 원본 코드는 메모리 문제로 part=100이었으나, 필터링 후에는 전체 사용.
-    part = len(trajs)  ## [수정] 원본: part = 100
-    # part = 100  # 디버깅용: 일부 유저만 사용
+    part = args_cli.debug_users if args_cli.debug_users is not None else len(trajs)  ## [수정] --debug_users 지원
     ## [수정 끝]
     trajs, mat1, mat2t, labels, lens = \
         trajs[:part], mat1[:part], mat2t[:part], labels[:part], lens[:part]
 
     ex = mat1[:, :, :, 0].max(), mat1[:, :, :, 0].min(), mat1[:, :, :, 1].max(), mat1[:, :, :, 1].min()
 
-    stan = Model(t_dim=hours+1, l_dim=l_max+1, u_dim=u_max+1, embed_dim=50, ex=ex, dropout=0)
+    ## [추가] category_method 지원: item_to_cat 로드 (bayes_gate는 cat_uncertainty 불필요)
+    import os
+    itc_path = f'data/{dname}_item_to_cat.txt'
+    item_to_cat = np.loadtxt(itc_path, dtype=np.int32) if os.path.exists(itc_path) else None
+    ## [추가 끝]
+
+    stan = Model(t_dim=hours+1, l_dim=l_max+1, u_dim=u_max+1, embed_dim=50, ex=ex, dropout=0,
+                 category_method=args_cli.category_method,                           ## [추가]
+                 c_dim=int(item_to_cat.max()) if item_to_cat is not None else None,  ## [추가]
+                 item_to_cat=item_to_cat)                                            ## [수정] category_uncertainty 제거
     num_params = 0
 
     for name in stan.state_dict():
@@ -285,18 +341,33 @@ if __name__ == '__main__':
         num_params += param.numel()
     print('num of params', num_params)
 
-    load = False
+    ## [추가] warm-start: baseline checkpoint에서 backbone 가중치 로드 (strict=False)
+    ## LOAD=True(resume)와 동시 사용 불가 — warm-start는 처음 시작할 때만 적용
+    if args_cli.warmstart_path and not args_cli.load:
+        ws_ckpt = torch.load(args_cli.warmstart_path, map_location='cpu', weights_only=False)
+        ws_sd = ws_ckpt.get('state_dict', ws_ckpt)
+        missing_keys, unexpected_keys = stan.load_state_dict(ws_sd, strict=False)
+        print(f'[Warmstart] loaded from: {args_cli.warmstart_path}')
+        print(f'  new (GCF) keys not in baseline: {missing_keys}')
+        if unexpected_keys:
+            print(f'  unexpected keys (ignored): {unexpected_keys}')
+    ## [추가 끝]
+
+    load = args_cli.load  ## [수정] argparse로 제어
 
     if load:
-        checkpoint = torch.load('best_stan_win_' + dname + '.pth')
+        checkpoint = torch.load('checkpoint_stan_' + dname + '.pth', weights_only=False)  ## [수정] 경로 통일 / weights_only=False: records에 numpy 포함
         stan.load_state_dict(checkpoint['state_dict'])
         start = time.time() - checkpoint['time']
         records = checkpoint['records']
+        opt_state = checkpoint.get('optimizer', None)  ## [추가] optimizer state 복원 (없으면 None)
     else:
         records = {'epoch': [], 'acc_valid': [], 'acc_test': []}
         start = time.time()
+        opt_state = None  ## [추가]
 
-    trainer = Trainer(stan, records)
+    trainer = Trainer(stan, records, num_epoch=args_cli.num_epoch, opt_state=opt_state,  ## [수정]
+                      kl_beta=args_cli.kl_beta)                                           ## [추가] kl_beta 전달
     trainer.train()
     # trainer.inference()
 

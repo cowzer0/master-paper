@@ -50,6 +50,8 @@ def process_foursquare(csv_path: str, output_dir: str, dataset_name: str, core: 
     df = pd.read_csv(csv_path)
     df['timestamp'] = pd.to_datetime(df['utcTimestamp'])
     df = df.sort_values(['userId', 'timestamp']).reset_index(drop=True)
+    # venueCategory 컬럼이 있으면 GCF용으로 활용 (없으면 무시)
+    has_category = 'venueCategory' in df.columns
     print(f"Raw: {len(df):,} check-ins, {df['userId'].nunique():,} users, {df['venueId'].nunique():,} venues")
 
     # 2. k-core 필터링 (venue/user 최소 core회)
@@ -101,6 +103,20 @@ def process_foursquare(csv_path: str, output_dir: str, dataset_name: str, core: 
     print(f"  Time range: {df['time_minutes'].min()} ~ {df['time_minutes'].max()} minutes")
     print(f"  Saved: {checkin_path}")
     print(f"  Saved: {poi_path}")
+
+    # [추가] GCF용 item_to_cat.txt 생성 (venueCategory 컬럼이 있을 때만)
+    if has_category:
+        itc_path = os.path.join(output_dir, f'{dataset_name}_item_to_cat.txt')
+        unique_cats = sorted(df['venueCategory'].dropna().unique())
+        cat_map = {c: idx + 1 for idx, c in enumerate(unique_cats)}  # 1-indexed, 0=padding
+        df['cat_mapped'] = df['venueCategory'].map(cat_map).fillna(0).astype(int)
+        # STAN location ID (1-indexed) → category ID (0=padding)
+        item_to_cat = np.zeros(len(unique_venues) + 1, dtype=np.int32)
+        for _, row in df.drop_duplicates('venue_mapped').iterrows():
+            item_to_cat[int(row['venue_mapped'])] = int(row['cat_mapped'])
+        np.savetxt(itc_path, item_to_cat, fmt='%d')
+        print(f"  Saved: {itc_path} (categories: {len(unique_cats)})")
+    # [추가 끝]
 
     return len(unique_users), len(unique_venues)
 

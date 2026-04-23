@@ -6,16 +6,16 @@ import numpy as np
 import torch
 
 
-def load_item_emb_from_state_dict(state_dict_path: str) -> torch.Tensor:
-    sd = torch.load(state_dict_path, map_location="cpu")
+def load_item_emb_from_state_dict(state_dict_path: str, emb_key: str = "item_emb.weight") -> torch.Tensor:
+    ## [수정] emb_key 파라미터 추가 (STAN은 "MultiEmbed.emb_l.weight" 사용)
+    sd = torch.load(state_dict_path, map_location="cpu", weights_only=False)
     if isinstance(sd, dict) and "state_dict" in sd and isinstance(sd["state_dict"], dict):
         sd = sd["state_dict"]
     if not isinstance(sd, dict):
         raise ValueError("Unsupported checkpoint format: expected a state_dict-like dict.")
-    key = "item_emb.weight"
-    if key not in sd:
-        raise KeyError(f"Missing '{key}' in checkpoint. Available keys example: {list(sd.keys())[:5]}")
-    w = sd[key]
+    if emb_key not in sd:
+        raise KeyError(f"Missing '{emb_key}' in checkpoint. Available keys example: {list(sd.keys())[:5]}")
+    w = sd[emb_key]
     if not isinstance(w, torch.Tensor):
         w = torch.as_tensor(w)
     return w.detach().cpu()
@@ -55,18 +55,22 @@ def compute_cat_uncertainty(item_emb: torch.Tensor, item_to_cat: np.ndarray, cat
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", required=True, type=str, help="Dataset name (used to locate data/{dataset}_item_to_cat.txt)")
-    ap.add_argument("--state_dict_path", required=True, type=str, help="Path to trained model .pth (state_dict) containing item_emb.weight")
+    ap.add_argument("--state_dict_path", required=True, type=str, help="Path to trained model .pth (state_dict)")
     ap.add_argument("--output_path", default=None, type=str, help="Output path. Default: data/{dataset}_cat_uncertainty.txt")
     ap.add_argument("--category_num", default=None, type=int, help="Override category_num. Default: max(item_to_cat).")
+    ap.add_argument("--emb_key", default="item_emb.weight", type=str,  ## [추가] STAN은 "MultiEmbed.emb_l.weight"
+                    help="State dict key for item embedding. SASRec: 'item_emb.weight', STAN: 'MultiEmbed.emb_l.weight'")
+    ap.add_argument("--item_to_cat_path", default=None, type=str,  ## [추가] 경로 직접 지정 (기본: data/{dataset}_item_to_cat.txt)
+                    help="Override path to item_to_cat.txt")
     args = ap.parse_args()
 
-    itc_path = f"data/{args.dataset}_item_to_cat.txt"
+    itc_path = args.item_to_cat_path or f"data/{args.dataset}_item_to_cat.txt"  ## [수정]
     if not os.path.exists(itc_path):
         raise FileNotFoundError(f"not found: {itc_path}")
     item_to_cat = np.loadtxt(itc_path, dtype=np.int32)
     cat_num = int(args.category_num) if args.category_num is not None else int(item_to_cat.max())
 
-    item_emb = load_item_emb_from_state_dict(args.state_dict_path)
+    item_emb = load_item_emb_from_state_dict(args.state_dict_path, emb_key=args.emb_key)  ## [수정]
     cat_u = compute_cat_uncertainty(item_emb=item_emb, item_to_cat=item_to_cat, category_num=cat_num)
 
     out = args.output_path or f"data/{args.dataset}_cat_uncertainty.txt"

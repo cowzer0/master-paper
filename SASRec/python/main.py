@@ -56,6 +56,8 @@ parser.add_argument('--uc_beta_init', default=1.0, type=float,
 # Bayesian gate (bayes_gate)
 parser.add_argument('--kl_beta', default=1e-3, type=float,
                     help='KL weight beta for bayes_gate (loss += kl_beta * KL).')
+parser.add_argument('--results_dir', default='results', type=str,
+                    help='Directory to save result JSON files.')
 
 # [MyRec] 251221
 parser.add_argument('--train_dataset', default=None, type=str)
@@ -495,7 +497,7 @@ if __name__ == '__main__':
         'final_valid': {k: round(v, 4) for k, v in t_valid.items()} if 't_valid' in dir() else {},
         'final_test': {k: round(v, 4) for k, v in t_test.items()} if 't_test' in dir() else {},
     }
-    results_dir = 'results'
+    results_dir = args.results_dir
     os.makedirs(results_dir, exist_ok=True)
     seed_str = f'_seed{args.seed}' if args.seed is not None else ''
     result_fname = f'{results_dir}/{args.dataset}_cat{args.category_method}_ctx{args.context_method}{seed_str}_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
